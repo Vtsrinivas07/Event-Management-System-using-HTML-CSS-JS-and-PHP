@@ -1,39 +1,192 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — Echo Events</title>
+    <link rel="icon" type="image/png" href="img/Logo.png" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
     <link rel="stylesheet" href="Si-Lo2.css" />
-</head>
-<body>
+  </head>
+  <body>
+    <a href="index.html" class="auth-top-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Echo Events
+    </a>
 
-<div class="wrapper">
-    <div class="title-text">
-        <div class="title login">Login Form</div>
-    </div>
-    <div class="form-inner">
-        <form action="login.php" method="post" class="login" id="loginForm" onsubmit="return handleSubmit()">
-            <div class="field">
-                <input type="text" name="email" id="email" placeholder="Email Address" required>
+    <div class="wrapper">
+      <div class="brand-head">
+        <img src="img/Logo.png" alt="Echo Events logo" />
+        <div class="title">Welcome Back</div>
+        <p>Log in to manage your Echo Events bookings</p>
+      </div>
+
+      <div class="auth-tabs">
+        <a href="login.html" class="active">Login</a>
+        <a href="register.html">Sign Up</a>
+      </div>
+
+      <div id="loginAlert" class="auth-alert" role="alert"></div>
+
+      <form action="login.php" method="post" id="loginForm" novalidate>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <input
+              type="email"
+              name="email"
+              id="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              name="password"
+              id="password"
+              placeholder="Enter your password"
+              required
+            />
+            <button
+              type="button"
+              class="toggle-pass"
+              data-toggle-target="password"
+              aria-label="Toggle password visibility"
+            >
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="pass-link">
+          <button type="button" id="forgotToggleBtn">Forgot password?</button>
+        </div>
+
+        <button type="submit" class="btn-submit" id="loginSubmitBtn">
+          Login
+        </button>
+
+        <div class="signup-link">
+          Not a member? <a href="register.html">Signup now</a>
+        </div>
+      </form>
+
+      <div class="forgot-panel" id="forgotPanel">
+        <h3>Reset Password</h3>
+        <p>Enter your registered email and choose a new password.</p>
+        <div id="forgotAlert" class="auth-alert" role="alert"></div>
+        <form id="forgotForm" novalidate>
+          <div class="field">
+            <label for="resetEmail">Registered Email</label>
+            <div class="input-wrap">
+              <input
+                type="email"
+                id="resetEmail"
+                placeholder="you@example.com"
+                required
+              />
             </div>
-            <div class="field">
-                <input type="password" name="password" id="password" placeholder="Password" required>
+          </div>
+          <div class="field">
+            <label for="resetPassword">New Password (min 6 chars)</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="resetPassword"
+                placeholder="Enter new password"
+                required
+              />
             </div>
-            <div class="pass-link"><a href="#">Forgot password?</a></div>
-            <div class="field btn">
-                <div class="btn-layer"></div>
-                <input type="submit" value="Login">
-            </div>
-            <div class="signup-link">Not a member? <a href="register.html">Signup now</a></div>
+          </div>
+          <button type="submit" class="btn-submit">Update Password</button>
         </form>
+      </div>
     </div>
-</div>
 
-<script>
-    function handleSubmit() {
-       
-        alert("Log In Successfully");
-        return true;
-    }
-</script>
+    <script src="assets/echo-core.js"></script>
+    <script>
+      (function () {
+        const { EchoAPI } = window.EchoCore;
+        const form = document.getElementById("loginForm");
+        const alertBox = document.getElementById("loginAlert");
+        const submitBtn = document.getElementById("loginSubmitBtn");
 
-</body>
+        const urlError = new URLSearchParams(window.location.search).get("error");
+        if (urlError) {
+          alertBox.textContent = urlError;
+          alertBox.className = "auth-alert show error";
+        }
+
+        document.querySelectorAll("[data-toggle-target]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = document.getElementById(
+              btn.getAttribute("data-toggle-target")
+            );
+            if (!target) return;
+            const isHidden = target.type === "password";
+            target.type = isHidden ? "text" : "password";
+            btn.innerHTML = isHidden
+              ? '<i class="fa-regular fa-eye-slash"></i>'
+              : '<i class="fa-regular fa-eye"></i>';
+          });
+        });
+
+        const forgotPanel = document.getElementById("forgotPanel");
+        document
+          .getElementById("forgotToggleBtn")
+          .addEventListener("click", () => {
+            forgotPanel.classList.toggle("open");
+          });
+
+        document
+          .getElementById("forgotForm")
+          .addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const forgotAlert = document.getElementById("forgotAlert");
+            forgotAlert.className = "auth-alert";
+            const res = await EchoAPI.resetPassword({
+              email: document.getElementById("resetEmail").value,
+              newPassword: document.getElementById("resetPassword").value,
+            });
+            forgotAlert.textContent = res.ok ? res.message : res.error;
+            forgotAlert.className = `auth-alert show ${
+              res.ok ? "success" : "error"
+            }`;
+          });
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          alertBox.className = "auth-alert";
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Logging in...";
+
+          const res = await EchoAPI.loginUser({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+          });
+
+          if (!res.ok) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Login";
+            alertBox.textContent = res.error || "Invalid credentials.";
+            alertBox.className = "auth-alert show error";
+            return;
+          }
+
+          alertBox.textContent = "Logged in successfully! Redirecting...";
+          alertBox.className = "auth-alert show success";
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 500);
+        });
+      })();
+    </script>
+  </body>
 </html>

@@ -1,75 +1,332 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>Confirmation</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Booking Confirmation — Echo Events</title>
+    <link rel="icon" type="image/png" href="img/Logo.png" />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
+    <link rel="stylesheet" href="styles.css" />
     <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        background-color: #333;
+      .receipt-card {
+        max-width: 68rem;
       }
-      .container {
-        max-width: 600px;
-        margin: 20px auto;
-        padding: 20px;
-        background-color: #fff;
-        border-radius: 8px;
-        box-shadow: 0px 0px 10px #3867d6;
+      .receipt-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.4rem;
+        flex-wrap: wrap;
+        padding-bottom: 1.8rem;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--border-subtle);
       }
-      h1 {
-        color: green;
-        text-align: center;
-        border-bottom: 2px solid black;
-        padding-bottom: 10px;
-        margin-bottom: 20px;
+      .receipt-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
       }
-
-      h1 i {
-        color: green;
-        font-size: 30px;
+      .receipt-icon {
+        width: 5.2rem;
+        height: 5.2rem;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.6rem;
+        background: rgba(34, 197, 94, 0.16);
+        color: var(--success);
+        flex-shrink: 0;
       }
-      h2 {
-        color: #3867d6;
-        text-align: center;
+      .receipt-icon.cancelled {
+        background: rgba(239, 68, 68, 0.16);
+        color: var(--danger);
       }
-      p {
-        color: #333;
+      .receipt-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.4rem 2rem;
+        margin-bottom: 2.2rem;
+      }
+      .receipt-item {
+        background: var(--bg-dark);
+        border: 1px solid var(--border-subtle);
+        border-radius: 0.6rem;
+        padding: 1.2rem 1.4rem;
+      }
+      .receipt-item span {
+        display: block;
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        margin-bottom: 0.3rem;
+      }
+      .receipt-item strong {
+        font-size: 1.5rem;
+        color: #fff;
+        word-break: break-word;
+      }
+      .receipt-actions {
+        display: flex;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+        margin-top: 2.2rem;
+      }
+      @media (max-width: 600px) {
+        .receipt-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media print {
+        .header,
+        .receipt-actions {
+          display: none !important;
+        }
+        body {
+          background: #fff !important;
+          color: #111 !important;
+        }
+        .standalone-main {
+          padding: 0 !important;
+        }
+        .standalone-card,
+        .receipt-item,
+        .quote-summary {
+          background: #fff !important;
+          color: #111 !important;
+          border: 1px solid #ccc !important;
+          box-shadow: none !important;
+        }
+        .receipt-item strong,
+        .quote-summary h3,
+        .quote-row.total,
+        h1 {
+          color: #111 !important;
+        }
+        .receipt-item span,
+        .quote-row,
+        .sub {
+          color: #444 !important;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <h1>Booking Confirmed <i class="fa-regular fa-circle-check"></i></h1>
-      <h2 class="text-center">Thank you for using Echo-Events!</h2>
-      <h2>Booking Details</h2>
-      <div id="bookingDetails"></div>
-    </div>
+    <header class="header">
+      <a href="index.html" class="logo">
+        <img src="img/Logo.png" alt="Echo Events logo" />
+        <span><span>E</span>cho Events</span>
+      </a>
+      <nav class="navbar">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="form.html" class="nav-link">New Booking</a>
+      </nav>
+    </header>
 
+    <main class="standalone-main">
+      <div class="standalone-card receipt-card" id="receiptCard">
+        <p style="color: var(--text-muted); font-size: 1.5rem;">
+          Loading booking receipt...
+        </p>
+      </div>
+    </main>
+
+    <script src="assets/echo-core.js"></script>
     <script>
-      function getUrlParams() {
-        const searchParams = new URLSearchParams(window.location.search);
-        const params = {};
-        for (const [key, value] of searchParams) {
-          params[key] = value;
+      (function () {
+        const {
+          EchoAPI,
+          calculateEstimate,
+          normalizeEvent,
+          normalizePackage,
+          formatINR,
+          escapeHtml,
+        } = window.EchoCore;
+
+        const container = document.getElementById("receiptCard");
+        const params = new URLSearchParams(window.location.search);
+
+        function renderEmpty() {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 2rem 1rem;">
+              <i class="fa-solid fa-calendar-xmark" style="font-size: 4.5rem; color: var(--main-color); margin-bottom: 1.4rem;"></i>
+              <h1 style="margin-bottom: 0.8rem;">No Booking Found</h1>
+              <p class="sub" style="margin-bottom: 2.2rem;">
+                It looks like you opened this confirmation page without an active booking reference.
+              </p>
+              <div class="receipt-actions" style="justify-content: center;">
+                <a href="form.html" class="btn">Book an Event</a>
+                <a href="index.html" class="btn btn-outline">Back to Home</a>
+              </div>
+            </div>
+          `;
         }
-        return params;
-      }
 
-      const formData = getUrlParams();
+        function renderReceipt(booking) {
+          const isCancelled = booking.status === "Cancelled";
+          const statusClass = isCancelled ? "cancelled" : "confirmed";
+          const iconClass = isCancelled
+            ? "fa-circle-xmark"
+            : "fa-circle-check";
+          const titleText = isCancelled
+            ? "Booking Cancelled"
+            : "Booking Confirmed";
 
-      const bookingDetailsDiv = document.getElementById("bookingDetails");
-      bookingDetailsDiv.innerHTML = `
-        <p><strong>Starting Date:</strong> ${formData["starting-date"]}</p>
-    <p><strong>Ending Date:</strong> ${formData["ending-date"]}</p>
-    <p><strong>Events:</strong> ${formData["events"]}</p>
-    <p><strong>No. of People:</strong> ${formData["no_of_people"]}</p>
-    <p><strong>Pricing:</strong> ${formData["pricing"]}</p>
-        `;
+          container.innerHTML = `
+            <div class="receipt-banner">
+              <div class="receipt-title-wrap">
+                <div class="receipt-icon ${isCancelled ? "cancelled" : ""}">
+                  <i class="fa-regular ${iconClass}"></i>
+                </div>
+                <div>
+                  <h1 style="font-size: 2.5rem; margin-bottom: 0.2rem;">${titleText}</h1>
+                  <p style="font-size: 1.35rem; color: var(--text-muted);">
+                    Reference: <strong style="color: #6ea0ff;">${escapeHtml(booking.id)}</strong>
+                  </p>
+                </div>
+              </div>
+              <span class="status-badge ${statusClass}">${escapeHtml(
+            booking.status || "Confirmed"
+          )}</span>
+            </div>
+
+            <div class="receipt-grid">
+              <div class="receipt-item">
+                <span>Client Name</span>
+                <strong>${escapeHtml(booking.customerName || "Valued Guest")}</strong>
+              </div>
+              <div class="receipt-item">
+                <span>Contact Details</span>
+                <strong>${escapeHtml(booking.customerEmail || "—")}${
+            booking.customerPhone ? " • " + escapeHtml(booking.customerPhone) : ""
+          }</strong>
+              </div>
+              <div class="receipt-item">
+                <span>Event Category</span>
+                <strong>${escapeHtml(booking.eventType)}</strong>
+              </div>
+              <div class="receipt-item">
+                <span>City / Branch</span>
+                <strong>${escapeHtml(booking.city || "Bengaluru")}</strong>
+              </div>
+              <div class="receipt-item">
+                <span>Event Dates</span>
+                <strong>${escapeHtml(booking.startingDate)} to ${escapeHtml(
+            booking.endingDate
+          )} (${booking.daysCount} ${booking.daysCount === 1 ? "Day" : "Days"})</strong>
+              </div>
+              <div class="receipt-item">
+                <span>Guest Capacity</span>
+                <strong>${escapeHtml(booking.guestRange)} Guests</strong>
+              </div>
+              <div class="receipt-item">
+                <span>Selected Package</span>
+                <strong>${escapeHtml(booking.packageTier)} Plan</strong>
+              </div>
+              <div class="receipt-item">
+                <span>Special Notes</span>
+                <strong>${escapeHtml(booking.notes || "Standard package arrangements")}</strong>
+              </div>
+            </div>
+
+            <div class="quote-summary">
+              <h3>
+                <span>Payment Summary (Indian Rupees)</span>
+                <i class="fa-solid fa-indian-rupee-sign" style="color: var(--main-color);"></i>
+              </h3>
+              <div class="quote-row">
+                <span>${escapeHtml(booking.packageTier)} Base Package</span>
+                <span>${formatINR(booking.baseAmount)}</span>
+              </div>
+              <div class="quote-row">
+                <span>${
+                  booking.daysCount > 1
+                    ? `Additional Days (${booking.daysCount - 1} × 40%)`
+                    : "Duration (1 Day Included)"
+                }</span>
+                <span>${formatINR(booking.extraDaysAmount)}</span>
+              </div>
+              <div class="quote-row">
+                <span>Guest Capacity Add-on (${escapeHtml(booking.guestRange)})</span>
+                <span>${formatINR(booking.guestAddon)}</span>
+              </div>
+              <div class="quote-row">
+                <span>GST (18%)</span>
+                <span>${formatINR(booking.gstAmount)}</span>
+              </div>
+              <div class="quote-row total">
+                <span>Total Payable (INR)</span>
+                <span>${formatINR(booking.totalAmount)}</span>
+              </div>
+            </div>
+
+            <div class="receipt-actions">
+              <button type="button" class="btn" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> Print / Save Receipt
+              </button>
+              <a href="form.html" class="btn btn-outline">
+                <i class="fa-solid fa-plus"></i> Book Another Event
+              </a>
+              <a href="index.html" class="btn btn-ghost">
+                <i class="fa-solid fa-house"></i> Back to Home
+              </a>
+            </div>
+          `;
+        }
+
+        async function init() {
+          const id = params.get("id");
+          if (id) {
+            const stored = await EchoAPI.getBookingById(id);
+            if (stored) {
+              renderReceipt(stored);
+              return;
+            }
+          }
+
+          const start = params.get("starting-date");
+          const end = params.get("ending-date");
+          const ev = normalizeEvent(params.get("events"));
+          const guests = params.get("no_of_people");
+          const pkg = normalizePackage(params.get("pricing") || params.get("package"));
+
+          if (start && end && ev && guests && pkg) {
+            const est = calculateEstimate({
+              startingDate: start,
+              endingDate: end,
+              guestRange: guests,
+              packageTier: pkg,
+            });
+            renderReceipt({
+              id: id || "ECHO-" + new Date().getFullYear() + "-DIRECT",
+              customerName: params.get("name") || "Guest Client",
+              customerEmail: params.get("email") || "",
+              customerPhone: params.get("phone") || "",
+              city: params.get("city") || "Bengaluru",
+              eventType: ev,
+              startingDate: start,
+              endingDate: end,
+              guestRange: guests,
+              packageTier: est.packageTier,
+              baseAmount: est.baseAmount,
+              daysCount: est.daysCount,
+              extraDaysAmount: est.extraDaysAmount,
+              guestAddon: est.guestAddon,
+              gstAmount: est.gstAmount,
+              totalAmount: est.totalAmount,
+              notes: params.get("notes") || "",
+              status: "Confirmed",
+            });
+            return;
+          }
+
+          renderEmpty();
+        }
+
+        init();
+      })();
     </script>
   </body>
 </html>

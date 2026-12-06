@@ -1,164 +1,239 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Booking Form</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Event — Echo Events</title>
+    <link rel="icon" type="image/png" href="img/Logo.png" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
     />
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <style>
-      .form {
-        background: #fff;
-        padding: 30px;
-        border-radius: 8px;
-        box-shadow: 0px 0px 10px #3867d6;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        position: relative;
-        z-index: 1000;
-        margin: 50px auto;
-      }
-
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        background-color: #222;
-      }
-      .form input,
-      .form select {
-        width: 150px;
-        padding: 10px;
-        margin-bottom: 10px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-      }
-      .form .date-wrapper {
-        display: flex;
-        justify-content: space-between;
-        width: 350px;
-      }
-      .form .select-wrapper {
-        width: 100%;
-        display: flex;
-        justify-content: space-between;
-      }
-      .form .select-wrapper select {
-        flex: 1;
-      }
-      .form .room-type-wrapper {
-        width: 100%;
-        margin-bottom: 10px;
-      }
-      .form .room-type-wrapper select {
-        width: 100%;
-      }
-      .form button {
-        width: 100%;
-        padding: 10px;
-        border: none;
-        background: #007bff;
-        color: #fff;
-        border-radius: 5px;
-        cursor: pointer;
-      }
-      .form button:hover {
-        background: #333;
-      }
-    </style>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="form">
-      <h2>Booking Form</h2>
-      <form id="bookingForm" action="confirmation.html" method="GET">
-        <div class="date-wrapper">
-          <input
-            type="text"
-            id="starting-date"
-            name="starting-date"
-            placeholder="Starting Date"
-          />
-          <input
-            type="text"
-            id="ending-date"
-            name="ending-date"
-            placeholder="Ending Date"
-          />
+    <header class="header">
+      <a href="index.html" class="logo">
+        <img src="img/Logo.png" alt="Echo Events logo" />
+        <span><span>E</span>cho Events</span>
+      </a>
+      <nav class="navbar">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#price" class="nav-link">Pricing</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
+        <div class="nav-auth-group">
+          <a href="index.html" class="btn btn-ghost btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Back to Site
+          </a>
         </div>
-        <div class="select-wrapper">
-          <select id="events" name="events">
-            <option value="" disabled selected>Events</option>
-            <option value="wedding">Wedding</option>
-            <option value="birthday">Birthday</option>
-            <option value="festival">Festival</option>
-            <option value="corporate">Corporate</option>
-            <option value="concert">Concert</option>
-            <option value="cremation">Cremation</option>
-          </select>
-          <select id="no_of_people" name="no_of_people">
-            <option value="" disabled selected>No.of People</option>
-            <option value="0-250">0-250</option>
-            <option value="250-500">250-500</option>
-            <option value="500-1000">500-1000</option>
-            <option value="1000-2000">1000-2000</option>
-          </select>
-        </div>
-        <div class="room-type-wrapper">
-          <select id="pricing" name="pricing">
-            <option value="" disabled selected>Pricing</option>
-            <option value="$299">Basic</option>
-            <option value="$599">Prime</option>
-            <option value="$1999">Luxury</option>
-            <option value="$2999">Ultra</option>
-          </select>
-        </div>
-        <button type="submit">Book Now</button>
-      </form>
-    </div>
+      </nav>
+    </header>
 
+    <main class="standalone-main">
+      <div class="standalone-card">
+        <h1>
+          <i class="fa-solid fa-calendar-check" style="color: var(--main-color); margin-right: 0.8rem;"></i>
+          Event Booking Form
+        </h1>
+        <p class="sub">
+          Complete your event details below for an instant Indian Rupee (₹)
+          invoice &amp; booking confirmation.
+        </p>
+
+        <div id="standaloneAlert" class="form-alert" role="alert"></div>
+
+        <form id="standaloneBookingForm" novalidate>
+          <div class="booking-grid">
+            <div class="form-field">
+              <label for="st-name">Full Name *</label>
+              <input
+                type="text"
+                id="st-name"
+                name="name"
+                placeholder="e.g. Priya Nair"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="st-email">Email Address *</label>
+              <input
+                type="email"
+                id="st-email"
+                name="email"
+                placeholder="e.g. priya@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="st-phone">Phone Number *</label>
+              <input
+                type="tel"
+                id="st-phone"
+                name="phone"
+                placeholder="+91 98765 43210"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="st-city">City / Branch *</label>
+              <select id="st-city" name="city" required>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Pune">Pune</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="starting-date">Starting Date *</label>
+              <input
+                type="text"
+                id="starting-date"
+                name="starting-date"
+                placeholder="YYYY-MM-DD"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="ending-date">Ending Date *</label>
+              <input
+                type="text"
+                id="ending-date"
+                name="ending-date"
+                placeholder="YYYY-MM-DD"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="events">Event Category *</label>
+              <select id="events" name="events" required>
+                <option value="" disabled selected>Select event type</option>
+                <option value="Wedding Hall">Wedding Hall</option>
+                <option value="Reception">Reception</option>
+                <option value="Birthday Party">Birthday Party</option>
+                <option value="Waterfront & Ferry">Waterfront &amp; Ferry</option>
+                <option value="Festival Event">Festival Event</option>
+                <option value="Sports Event">Sports Event</option>
+                <option value="Memorial Service">Memorial Service</option>
+                <option value="Corporate Event">Corporate Event</option>
+                <option value="Concert">Concert</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="no_of_people">Expected Guests *</label>
+              <select id="no_of_people" name="no_of_people" required>
+                <option value="" disabled selected>Select guest count</option>
+                <option value="0-250">0 – 250 Guests (Included)</option>
+                <option value="250-500">250 – 500 Guests (+₹10,000)</option>
+                <option value="500-1000">500 – 1,000 Guests (+₹25,000)</option>
+                <option value="1000-2000">1,000 – 2,000 Guests (+₹50,000)</option>
+              </select>
+            </div>
+
+            <div class="form-field full">
+              <label for="pricing">Package Tier (INR) *</label>
+              <select id="pricing" name="pricing" required>
+                <option value="" disabled selected>Select a package</option>
+                <option value="Basic">Basic — ₹24,999</option>
+                <option value="Prime">Prime — ₹49,999</option>
+                <option value="Luxury">Luxury — ₹1,69,999</option>
+                <option value="Ultra">Ultra — ₹2,49,999</option>
+              </select>
+            </div>
+
+            <div class="form-field full">
+              <label for="st-notes">Special Requests / Venue Notes</label>
+              <textarea
+                id="st-notes"
+                name="notes"
+                placeholder="Share your venue preferences, theme ideas, or catering needs..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="quote-summary">
+            <h3>
+              <span>Estimated Cost Breakdown (INR)</span>
+              <i class="fa-solid fa-indian-rupee-sign" style="color: var(--main-color);"></i>
+            </h3>
+            <div class="quote-row">
+              <span>Base Package</span>
+              <span id="stQuoteBase">₹0</span>
+            </div>
+            <div class="quote-row">
+              <span id="stQuoteDaysLabel">Duration (1 Day Included)</span>
+              <span id="stQuoteDays">₹0</span>
+            </div>
+            <div class="quote-row">
+              <span>Guest Capacity Add-on</span>
+              <span id="stQuoteGuests">₹0</span>
+            </div>
+            <div class="quote-row">
+              <span>GST (18%)</span>
+              <span id="stQuoteGst">₹0</span>
+            </div>
+            <div class="quote-row total">
+              <span>Estimated Total</span>
+              <span id="stQuoteTotal">₹0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="width: 100%; margin-top: 2rem;">
+            Confirm &amp; Generate Receipt
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <script src="assets/echo-core.js"></script>
     <script>
-      function validateForm() {
-        var startingDate = document.getElementById("starting-date").value;
-        var endingDate = document.getElementById("ending-date").value;
-        var events = document.getElementById("events").value;
-        var numberOfPeople = document.getElementById("no_of_people").value;
-        var pricing = document.getElementById("pricing").value;
-        if (
-          startingDate === "" ||
-          endingDate === "" ||
-          events === "" ||
-          numberOfPeople === "" ||
-          pricing === ""
-        ) {
-          alert("Please fill in all fields");
-          return false;
-        }
-        return true;
-      }
+      (function () {
+        const { EchoAPI, setupBookingWidget } = window.EchoCore;
+        const params = new URLSearchParams(window.location.search);
 
-      flatpickr("#starting-date", {
-        dateFormat: "Y-m-d",
-        minDate: "today",
-      });
+        const widget = setupBookingWidget({
+          formEl: document.getElementById("standaloneBookingForm"),
+          alertEl: document.getElementById("standaloneAlert"),
+          quoteIds: {
+            base: "stQuoteBase",
+            daysLabel: "stQuoteDaysLabel",
+            daysAmount: "stQuoteDays",
+            guestsAmount: "stQuoteGuests",
+            gst: "stQuoteGst",
+            total: "stQuoteTotal",
+          },
+        });
 
-      flatpickr("#ending-date", {
-        dateFormat: "Y-m-d",
-        minDate: "today",
-      });
+        widget.prefill({
+          event: params.get("event") || "",
+          packageTier: params.get("package") || params.get("pricing") || "",
+          city: params.get("city") || "",
+        });
 
-      document
-        .getElementById("bookingForm")
-        .addEventListener("submit", function (event) {
-          if (!validateForm()) {
-            event.preventDefault();
+        EchoAPI.getSession().then((session) => {
+          if (session.authenticated && session.user) {
+            widget.prefill({
+              name: session.user.name || "",
+              email: session.user.email || "",
+            });
           }
         });
+      })();
     </script>
   </body>
 </html>

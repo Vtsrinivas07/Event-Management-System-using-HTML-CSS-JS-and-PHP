@@ -1,30 +1,92 @@
 <?php
-$servername = "localhost"; 
-$username = "root"; 
-$password = "";
-$database = "echo-events"; 
+declare(strict_types=1);
 
-$conn = mysqli_connect($servername, $username, $password, $database);
+require_once __DIR__ . '/db.php';
 
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
+start_app_session();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    if (wants_json()) {
+        json_response(['ok' => false, 'error' => 'Method not allowed'], 405);
+    }
+    header('Location: login.html');
+    exit;
 }
 
-$email = $_POST['email'];
-$password = $_POST['password'];
+$data = get_request_data();
+$email = strtolower(trim((string) ($data['email'] ?? '')));
+$password = (string) ($data['password'] ?? '');
 
-$sql = "SELECT * FROM users WHERE email='$email' AND password='$password'";
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+    $msg = 'Please enter a valid email and password.';
+    if (wants_json()) {
+        json_response(['ok' => false, 'error' => $msg], 422);
+    }
+    header('Location: login.html?error=' . urlencode($msg));
+    exit;
+}
 
-$result = mysqli_query($conn,$sql);
+$conn = get_db_connection();
+$stmt = $conn->prepare('SELECT id, name, email, password FROM users WHERE email = ? LIMIT 1');
+$stmt->bind_param('s', $email);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result ? $result->fetch_assoc() : null;
+$stmt->close();
 
-if ($result->num_rows == 1) {
-    header("Location: index2.html");
-    exit();
-} else {
-   
-    header("Location: login.html");
-    exit();
+if (!$row) {
+    $conn->close();
+    $msg = 'Invalid email or password.';
+    if (wants_json()) {
+        json_response(['ok' => false, 'error' => $msg], 401);
+    }
+    header('Location: login.html?error=' . urlencode($msg));
+    exit;
+}
+
+$stored = (string) $row['password'];
+$valid = password_verify($password, $stored);
+
+// Gracefully upgrade legacy plaintext passwords from older installs on valid match
+if (!$valid && hash_equals($stored, $password)) {
+    $valid = true;
+    $newHash = password_hash($password, PASSWORD_DEFAULT);
+    $upStmt = $conn->prepare('UPDATE users SET password = ? WHERE id = ?');
+    $uid = (int) $row['id'];
+    $upStmt->bind_param('si', $newHash, $uid);
+    $upStmt->execute();
+    $upStmt->close();
 }
 
 $conn->close();
-?>
+
+if (!$valid) {
+    $msg = 'Invalid email or password.';
+    if (wants_json()) {
+        json_response(['ok' => false, 'error' => $msg], 401);
+    }
+    header('Location: login.html?error=' . urlencode($msg));
+    exit;
+}
+
+$displayName = trim((string) ($row['name'] ?? ''));
+if ($displayName === '') {
+    $displayName = explode('@', $row['email'])[0] ?: 'Guest';
+}
+
+$_SESSION['user'] = [
+    'id' => (int) $row['id'],
+    'name' => $displayName,
+    'email' => $row['email'],
+];
+
+if (wants_json()) {
+    json_response([
+        'ok' => true,
+        'message' => 'Logged in successfully.',
+        'user' => $_SESSION['user'],
+    ]);
+}
+
+header('Location: index.html');
+exit;

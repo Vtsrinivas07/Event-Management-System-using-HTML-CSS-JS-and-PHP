@@ -1,539 +1,995 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>Echo Events</title>
-    <link rel="icon" type="image/x-icon" href="img/Logo.png" />
-    <!--swiper css-->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Echo Events — Event Management System</title>
+    <link rel="icon" type="image/png" href="img/Logo.png" />
+
+    <!-- Swiper CSS -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css"
     />
-    <!--font awesome-->
+    <!-- Font Awesome -->
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-
+    <!-- Flatpickr -->
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
     />
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-    <!--css file-->
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="styles.css" />
   </head>
 
   <body>
-    <!-- header section starts  -->
+    <!-- Booking Modal -->
+    <div
+      id="bookform"
+      class="modal-backdrop"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bookingModalTitle"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="bookingModalTitle">
+            <i class="fa-solid fa-calendar-plus" style="color: var(--main-color); margin-right: 0.8rem;"></i>
+            Book Your Event
+          </h2>
+          <button
+            type="button"
+            class="modal-close"
+            onclick="popupclose()"
+            aria-label="Close booking form"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
 
-    <div id="bookform" style="display: none;">
-      <div class="form">
-        <i class="fa-solid fa-circle-xmark" onclick="popupclose()"></i>
-        <h2>Booking Form</h2>
-        <form id="bookingForm" action="confirmation.html" method="GET">
-          <div class="date-wrapper">
-            <input
-              type="text"
-              id="starting-date"
-              name="starting-date"
-              placeholder="Starting Date"
-            />
-            <input
-              type="text"
-              id="ending-date"
-              name="ending-date"
-              placeholder="Ending Date"
-            />
+        <div id="bookingFormAlert" class="form-alert" role="alert"></div>
+
+        <form id="bookingForm" novalidate>
+          <div class="booking-grid">
+            <div class="form-field">
+              <label for="modal-name">Full Name *</label>
+              <input
+                type="text"
+                id="modal-name"
+                name="name"
+                placeholder="e.g. Aarav Sharma"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="modal-email">Email Address *</label>
+              <input
+                type="email"
+                id="modal-email"
+                name="email"
+                placeholder="e.g. aarav@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="modal-phone">Phone Number *</label>
+              <input
+                type="tel"
+                id="modal-phone"
+                name="phone"
+                placeholder="+91 98765 43210"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="modal-city">City / Branch *</label>
+              <select id="modal-city" name="city" required>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Pune">Pune</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="starting-date">Starting Date *</label>
+              <input
+                type="text"
+                id="starting-date"
+                name="starting-date"
+                placeholder="YYYY-MM-DD"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="ending-date">Ending Date *</label>
+              <input
+                type="text"
+                id="ending-date"
+                name="ending-date"
+                placeholder="YYYY-MM-DD"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="events">Event Category *</label>
+              <select id="events" name="events" required>
+                <option value="" disabled selected>Select event type</option>
+                <option value="Wedding Hall">Wedding Hall</option>
+                <option value="Reception">Reception</option>
+                <option value="Birthday Party">Birthday Party</option>
+                <option value="Waterfront & Ferry">Waterfront &amp; Ferry</option>
+                <option value="Festival Event">Festival Event</option>
+                <option value="Sports Event">Sports Event</option>
+                <option value="Memorial Service">Memorial Service</option>
+                <option value="Corporate Event">Corporate Event</option>
+                <option value="Concert">Concert</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="no_of_people">Expected Guests *</label>
+              <select id="no_of_people" name="no_of_people" required>
+                <option value="" disabled selected>Select guest count</option>
+                <option value="0-250">0 – 250 Guests (Included)</option>
+                <option value="250-500">250 – 500 Guests (+₹10,000)</option>
+                <option value="500-1000">500 – 1,000 Guests (+₹25,000)</option>
+                <option value="1000-2000">1,000 – 2,000 Guests (+₹50,000)</option>
+              </select>
+            </div>
+
+            <div class="form-field full">
+              <label for="pricing">Package Tier (INR) *</label>
+              <select id="pricing" name="pricing" required>
+                <option value="" disabled selected>Select a package</option>
+                <option value="Basic">Basic — ₹24,999</option>
+                <option value="Prime">Prime — ₹49,999</option>
+                <option value="Luxury">Luxury — ₹1,69,999</option>
+                <option value="Ultra">Ultra — ₹2,49,999</option>
+              </select>
+            </div>
+
+            <div class="form-field full">
+              <label for="modal-notes">Special Requests / Venue Notes</label>
+              <textarea
+                id="modal-notes"
+                name="notes"
+                placeholder="Theme preferences, catering notes, or preferred venue area..."
+              ></textarea>
+            </div>
           </div>
-          <div class="select-wrapper">
-            <select id="events" name="events">
-              <option value="" disabled selected>Events</option>
-              <option value="wedding">Wedding</option>
-              <option value="birthday">Birthday</option>
-              <option value="festival">Festival</option>
-              <option value="corporate">Corporate</option>
-              <option value="concert">Concert</option>
-              <option value="cremation">Cremation</option>
-            </select>
-            <select id="no_of_people" name="no_of_people">
-              <option value="" disabled selected>No.of People</option>
-              <option value="0-250">0-250</option>
-              <option value="250-500">250-500</option>
-              <option value="500-1000">500-1000</option>
-              <option value="1000-2000">1000-2000</option>
-            </select>
+
+          <div class="quote-summary">
+            <h3>
+              <span>Estimated Cost Breakdown (INR)</span>
+              <i class="fa-solid fa-indian-rupee-sign" style="color: var(--main-color);"></i>
+            </h3>
+            <div class="quote-row">
+              <span>Base Package</span>
+              <span id="modalQuoteBase">₹0</span>
+            </div>
+            <div class="quote-row">
+              <span id="modalQuoteDaysLabel">Duration (1 Day Included)</span>
+              <span id="modalQuoteDays">₹0</span>
+            </div>
+            <div class="quote-row">
+              <span>Guest Capacity Add-on</span>
+              <span id="modalQuoteGuests">₹0</span>
+            </div>
+            <div class="quote-row">
+              <span>GST (18%)</span>
+              <span id="modalQuoteGst">₹0</span>
+            </div>
+            <div class="quote-row total">
+              <span>Estimated Total</span>
+              <span id="modalQuoteTotal">₹0</span>
+            </div>
           </div>
-          <div class="room-type-wrapper">
-            <select id="pricing" name="pricing">
-              <option value="" disabled selected>Pricing</option>
-              <option value="$299">Basic</option>
-              <option value="$599">Prime</option>
-              <option value="$1999">Luxury</option>
-              <option value="$2999">Ultra</option>
-            </select>
-          </div>
-          <button type="submit" onclick="document.location='confirmation.html'">
-            Book Now
+
+          <button type="submit" class="btn" style="width: 100%; margin-top: 1.8rem;">
+            Confirm Booking
           </button>
         </form>
       </div>
     </div>
 
-    <header class="header">
-      <a href="#home" class="logo"><span>E</span>cho</a>
+    <!-- Gallery Lightbox Modal -->
+    <div
+      id="galleryLightbox"
+      class="modal-backdrop"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-card lightbox-card">
+        <div class="modal-header" style="margin-bottom: 1.4rem;">
+          <h2 id="lightboxTitle">Event Preview</h2>
+          <button
+            type="button"
+            class="modal-close"
+            id="lightboxCloseBtn"
+            aria-label="Close preview"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <img
+          id="lightboxImg"
+          class="lightbox-img"
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          alt="Event preview"
+        />
+        <div class="lightbox-footer">
+          <p id="lightboxDesc"></p>
+          <button type="button" class="btn" id="lightboxBookBtn">
+            Book This Event
+          </button>
+        </div>
+      </div>
+    </div>
 
-      <nav class="navbar">
-        <a href="#home">home</a>
-        <a href="#service">service</a>
-        <a href="#about">about</a>
-        <a href="#gallery">Events</a>
-        <a href="#price">price</a>
-        <a href="#review">review</a>
-        <a href="#contact">contact</a>
-        <a href="register.html" class="btn" id="SignUpa">SignUp/LogIn</a>
+    <!-- My Bookings Modal -->
+    <div
+      id="myBookingsModal"
+      class="modal-backdrop"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>
+            <i class="fa-solid fa-calendar-check" style="color: var(--main-color); margin-right: 0.8rem;"></i>
+            My Event Bookings
+          </h2>
+          <button
+            type="button"
+            class="modal-close"
+            id="myBookingsCloseBtn"
+            aria-label="Close bookings"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="myBookingsList" class="bookings-list"></div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <a href="#home" class="logo">
+        <img src="img/Logo.png" alt="Echo Events logo" />
+        <span><span>E</span>cho Events</span>
+      </a>
+
+      <nav class="navbar" aria-label="Primary navigation">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#service" class="nav-link">Services</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#gallery" class="nav-link">Events</a>
+        <a href="#price" class="nav-link">Pricing</a>
+        <a href="#review" class="nav-link">Reviews</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <div id="navAuthGroup" class="nav-auth-group">
+          <a href="login.html" class="btn btn-sm" id="SignUpa">SignUp / LogIn</a>
+        </div>
       </nav>
 
-      <div id="menu-bars" class="fas fa-bars"></div>
+      <div
+        id="menu-bars"
+        class="fas fa-bars"
+        role="button"
+        tabindex="0"
+        aria-label="Toggle navigation menu"
+      ></div>
     </header>
 
-    <!-- home section starts  -->
+    <!-- Home Section -->
     <section class="home" id="home">
       <div class="content">
-        <h3>
-          where your ideas take off
-          <span> Echo events </span>
-        </h3>
-        <a class="btn" onclick="booknowpopup()">BOOK NOW</a>
+        <div class="home-badge">
+          <i class="fa-solid fa-sparkles"></i>
+          Pan-India Full-Service Event Planning
+        </div>
+        <h1>
+          Where Your Ideas Take Off
+          <span>Echo Events</span>
+        </h1>
+        <p>
+          From intimate celebrations and royal weddings to concerts and
+          corporate summits across India, we design and execute every detail
+          with transparent Indian Rupee (₹) pricing.
+        </p>
+        <div class="home-actions">
+          <button type="button" class="btn" onclick="booknowpopup()">
+            <i class="fa-solid fa-calendar-check"></i> Book Now
+          </button>
+          <a href="#price" class="btn btn-outline">
+            <i class="fa-solid fa-indian-rupee-sign"></i> View INR Packages
+          </a>
+        </div>
       </div>
 
-      <div class="swiper-container home-slider">
+      <div class="swiper home-slider">
         <div class="swiper-wrapper">
           <div class="swiper-slide">
-            <img src="img/home1.jpg" alt="images" />
+            <img src="img/home1.jpg" alt="Corporate conference and keynote summit" />
+            <div class="slide-caption">Corporate Summits &amp; Conferences</div>
           </div>
           <div class="swiper-slide">
-            <img src="img/home2.jpg" alt="images" />
+            <img src="img/home2.jpg" alt="Birthday celebration cake with sparklers" />
+            <div class="slide-caption">Milestone Birthday Celebrations</div>
           </div>
           <div class="swiper-slide">
-            <img src="img/home6.jpg" alt="images" />
+            <img src="img/home6.jpg" alt="Live concert performer on stage" />
+            <div class="slide-caption">Live Music &amp; Stage Concerts</div>
           </div>
           <div class="swiper-slide">
-            <img src="img/home3.jpg" alt="images" />
+            <img src="img/home3.jpg" alt="Happy wedding couple celebrating" />
+            <div class="slide-caption">Bespoke Weddings &amp; Receptions</div>
           </div>
           <div class="swiper-slide">
-            <img src="img/home4.jpg" alt="images" />
+            <img src="img/home4.jpg" alt="Vibrant carnival festival lights" />
+            <div class="slide-caption">Festivals &amp; Cultural Melas</div>
           </div>
           <div class="swiper-slide">
-            <img src="img/home7.jpg" alt="images" />
+            <img src="img/home7.jpg" alt="White floral memorial tribute" />
+            <div class="slide-caption">Dignified Memorial Services</div>
           </div>
           <div class="swiper-slide">
-            <img src="img/home5.jpg" alt="images" />
+            <img src="img/home5.jpg" alt="Sports championship team celebration" />
+            <div class="slide-caption">Tournaments &amp; Sports Galas</div>
           </div>
         </div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-pagination"></div>
       </div>
     </section>
 
-    <!-- service section starts  -->
+    <!-- Services Section -->
     <section class="service" id="service">
       <h1 class="heading">our <span>services</span></h1>
+      <p class="section-subtitle">
+        Every service is managed under one roof by our dedicated production and
+        hospitality specialists.
+      </p>
 
       <div class="box-container">
         <div class="box">
-          <i class="fas fa-envelope"></i>
-          <h3>invitation card design</h3>
+          <i class="fas fa-envelope-open-text"></i>
+          <h3>Invitation Card Design</h3>
           <p>
-            Set the tone for your special occasion with our bespoke invitation
-            and card design service, suscipit.
+            Set the tone for your special occasion with custom digital e-invites,
+            monogrammed print suites, and RSVP tracking portals.
           </p>
         </div>
 
         <div class="box">
           <i class="fas fa-photo-video"></i>
-          <h3>photos and videos</h3>
+          <h3>Photos &amp; Videos</h3>
           <p>
-            Capture every moment, every emotion, and every smile with our
-            professional photography and videography services, suscipit.
+            Preserve every candid smile and ceremony highlight with 4K cinematic
+            videography, drone coverage, and editorial photography.
           </p>
         </div>
 
         <div class="box">
           <i class="fas fa-music"></i>
-          <h3>entertainment</h3>
+          <h3>Entertainment</h3>
           <p>
-            Elevate your event to unforgettable heights with our exceptional
-            entertainment services, suscipit.
+            Keep your guests captivated with live bands, curated DJs, folk
+            troupes, and concert-grade audio and lighting rigs.
           </p>
         </div>
 
         <div class="box">
           <i class="fas fa-car"></i>
-          <h3>event vehicles</h3>
+          <h3>Event Vehicles</h3>
           <p>
-            Arrive in style and make a grand entrance with our premier event
-            vehicle services, suscipit.
+            Arrive in style with vintage wedding cars, luxury chauffeur fleets,
+            and coordinated shuttle logistics for outstation guests.
           </p>
         </div>
 
         <div class="box">
           <i class="fas fa-map-marker-alt"></i>
-          <h3>venue selection</h3>
+          <h3>Venue Selection</h3>
           <p>
-            Discover the perfect setting for your dream event with our venue
-            selection service, suscipit.
+            Discover handpicked banquet halls, heritage palaces, open lawns, and
+            waterfront properties across India's top cities.
           </p>
         </div>
 
         <div class="box">
-          <i class="fas fa-birthday-cake"></i>
-          <h3>food catering</h3>
+          <i class="fas fa-utensils"></i>
+          <h3>Food Catering</h3>
           <p>
-            Savor every moment of your event with our exquisite food catering
-            service, suscipit.
+            Delight your guests with multi-cuisine Indian regional spreads,
+            continental live counters, and white-glove dining hospitality.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- about section starts  -->
+    <!-- About Section -->
     <section class="about" id="about">
       <h1 class="heading"><span>about</span> us</h1>
 
       <div class="row">
         <div class="image">
-          <img src="img/about.jpg" alt="images" />
+          <img
+            src="img/about.jpg"
+            alt="Echo Events team coordinating a live conference"
+          />
         </div>
 
         <div class="content">
-          <h3>your occasion deserves our careful planning</h3>
+          <h3>Your Occasion Deserves Careful Planning</h3>
           <p>
-            Your occasion deserves our careful planning, because every detail
-            counts in crafting unforgettable moments. From the first spark of
-            inspiration to the final farewell, we orchestrate each element with
-            precision and passion,ensuring that your event surpasses every
-            expectation Let us turn your vision into reality, one meticulous
-            plan at a time, so you can relax and revel in the magic of
-            your special day.
+            Every milestone deserves precision, warmth, and effortless execution.
+            From the first mood board and budget blueprint to the final curtain
+            call, our planners orchestrate every vendor, timeline, and stage cue
+            so you can stay present with your guests.
+          </p>
+          <p>
+            Whether it is an intimate family birthday, a multi-day destination
+            wedding, a corporate annual gala, or a large-scale concert, we tailor
+            each production with transparent Indian Rupee pricing and zero
+            last-minute surprises.
           </p>
 
-          <p>
-            "At our core, we believe that no detail is too small and no dream is
-            too big. Whether it's a wedding, a corporate event,or a milestone
-            celebration, we approach each project with creativity,
-            professionalism, and an unwavering dedication to exceeding.
-          </p>
-          <a href="#contact" class="btn">reach us</a>
+          <div class="about-stats">
+            <div class="about-stat">
+              <strong>500+</strong>
+              <span>Events Delivered</span>
+            </div>
+            <div class="about-stat">
+              <strong>5+</strong>
+              <span>Major Indian Cities</span>
+            </div>
+            <div class="about-stat">
+              <strong>98%</strong>
+              <span>Client Rating</span>
+            </div>
+            <div class="about-stat">
+              <strong>24/7</strong>
+              <span>On-Site Support</span>
+            </div>
+          </div>
+
+          <div class="home-actions" style="justify-content: flex-start;">
+            <a href="#contact" class="btn">Reach Us</a>
+            <button type="button" class="btn btn-outline" onclick="booknowpopup()">
+              Get Instant Quote
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- gallery section starts  -->
+    <!-- Gallery / Events Section -->
     <section class="gallery" id="gallery">
       <h1 class="heading">our <span>Events</span></h1>
+      <p class="section-subtitle">
+        Click any event category to inspect highlights or launch a pre-filled
+        booking quote.
+      </p>
 
       <div class="box-container">
-        <div class="box">
-          <img src="img/gallery1.jpg" alt="images" />
-          <h3 class="title">Wedding Hall</h3>
+        <div class="box" data-event="Wedding Hall">
+          <img src="img/gallery1.jpg" alt="Grand decorated Indian wedding hall" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Wedding Hall</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Wedding Hall"
+                data-quick-book="true"
+                aria-label="Book Wedding Hall"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery2.jpg " alt="images" />
-          <h3 class="title">Reception</h3>
+        <div class="box" data-event="Reception">
+          <img src="img/gallery2.jpg" alt="Candlelit evening reception banquet" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Reception</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Reception"
+                data-quick-book="true"
+                aria-label="Book Reception"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery3.jpg" alt="images" />
-          <h3 class="title">Birthday Party</h3>
+        <div class="box" data-event="Birthday Party">
+          <img src="img/gallery3.jpg" alt="Family celebrating a birthday party" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Birthday Party</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Birthday Party"
+                data-quick-book="true"
+                aria-label="Book Birthday Party"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery4.jpg" alt="images" />
-          <h3 class="title">Ferry</h3>
+        <div class="box" data-event="Waterfront & Ferry">
+          <img src="img/gallery4.jpg" alt="Illuminated waterfront cruise venue" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Waterfront &amp; Ferry</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Waterfront & Ferry"
+                data-quick-book="true"
+                aria-label="Book Waterfront & Ferry"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery5.jpg" alt="images" />
-          <h3 class="title">Festival Event</h3>
+        <div class="box" data-event="Festival Event">
+          <img src="img/gallery5.jpg" alt="Evening festival carnival rides and lights" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Festival Event</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Festival Event"
+                data-quick-book="true"
+                aria-label="Book Festival Event"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery6.jpg" alt="images" />
-          <h3 class="title">Sports Event</h3>
+        <div class="box" data-event="Sports Event">
+          <img src="img/gallery6.jpg" alt="Sports championship trophy ceremony" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Sports Event</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Sports Event"
+                data-quick-book="true"
+                aria-label="Book Sports Event"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery7.jpg" alt="images" />
-          <h3 class="title">Cremation</h3>
+        <div class="box" data-event="Memorial Service">
+          <img src="img/gallery7.jpg" alt="Floral arrangement for memorial service" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Memorial Service</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Memorial Service"
+                data-quick-book="true"
+                aria-label="Book Memorial Service"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery8.jpg" alt="images" />
-          <h3 class="title">Corporate Event</h3>
+        <div class="box" data-event="Corporate Event">
+          <img src="img/gallery8.jpg" alt="Corporate team celebrating with confetti" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Corporate Event</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Corporate Event"
+                data-quick-book="true"
+                aria-label="Book Corporate Event"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="box">
-          <img src="img/gallery9.jpg" alt="images" />
-          <h3 class="title">Concert</h3>
+        <div class="box" data-event="Concert">
+          <img src="img/gallery9.jpg" alt="Live concert stage lighting and crowd" loading="lazy" />
+          <div class="gallery-overlay">
+            <h3 class="title">Concert</h3>
+            <div class="gallery-actions">
+              <button
+                type="button"
+                class="gallery-icon-btn"
+                title="Quick Book Concert"
+                data-quick-book="true"
+                aria-label="Book Concert"
+              >
+                <i class="fa-solid fa-calendar-plus"></i>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- price section starts  -->
+    <!-- Pricing Section -->
     <section class="price" id="price">
       <h1 class="heading">our <span>pricing</span></h1>
+      <p class="section-subtitle">
+        Clear Indian Rupee (₹) packages designed for intimate gatherings to
+        grand multi-day productions.
+      </p>
 
       <div class="box-container">
         <div class="box">
-          <h3 class="title">basic</h3>
-          <h3 class="amount">$299.00</h3>
+          <h3 class="title">Basic</h3>
+          <h3 class="amount">₹24,999</h3>
+          <p class="amount-note">Base package (1 day, up to 250 guests)</p>
           <ul>
-            <li><i class="fa-solid fa-arrow-right"></i>Venue Selection</li>
-            <li><i class="fa-solid fa-arrow-right"></i> Basic Decor</li>
-            <li><i class="fa-solid fa-arrow-right"></i> Vendor Coordination</li>
-            <li><i class="fa-solid fa-arrow-right"></i> Timeline Creation</li>
-            <li>
-              <i class="fa-solid fa-arrow-right"></i> On-site Coordination
-            </li>
+            <li><i class="fa-solid fa-check"></i>Venue Selection Assistance</li>
+            <li><i class="fa-solid fa-check"></i>Classic Stage &amp; Floral Decor</li>
+            <li><i class="fa-solid fa-check"></i>Vendor Coordination</li>
+            <li><i class="fa-solid fa-check"></i>Event Day Timeline Creation</li>
+            <li><i class="fa-solid fa-check"></i>On-Site Event Coordinator</li>
           </ul>
-          <a href="form.html" class="btn">check out</a>
+          <a href="form.html?package=Basic" class="btn">Check Out</a>
+        </div>
+
+        <div class="box featured">
+          <span class="price-badge">Most Popular</span>
+          <h3 class="title">Prime</h3>
+          <h3 class="amount">₹49,999</h3>
+          <p class="amount-note">Base package (1 day, up to 250 guests)</p>
+          <ul>
+            <li><i class="fa-solid fa-check"></i>Custom Theme Conceptualization</li>
+            <li><i class="fa-solid fa-check"></i>Enhanced Lighting &amp; Decor</li>
+            <li><i class="fa-solid fa-check"></i>Digital RSVP &amp; Guest Management</li>
+            <li><i class="fa-solid fa-check"></i>Professional Audio-Visual Setup</li>
+            <li><i class="fa-solid fa-check"></i>Live Entertainment Arrangements</li>
+          </ul>
+          <a href="form.html?package=Prime" class="btn">Check Out</a>
         </div>
 
         <div class="box">
-          <h3 class="title">prime</h3>
-          <h3 class="amount">$599.00</h3>
+          <h3 class="title">Luxury</h3>
+          <h3 class="amount">₹1,69,999</h3>
+          <p class="amount-note">Base package (1 day, up to 250 guests)</p>
           <ul>
-            <li><i class="fa-solid fa-arrow-right"></i> Theme Selection</li>
-            <li><i class="fa-solid fa-arrow-right"></i> Enhanced Decor</li>
-            <li><i class="fa-solid fa-arrow-right"></i> Guest Management</li>
-            <li><i class="fa-solid fa-arrow-right"></i> Audio-Visual Setup</li>
-            <li>
-              <i class="fa-solid fa-arrow-right"></i> Entertainment Arrangements
-            </li>
+            <li><i class="fa-solid fa-check"></i>End-to-End Event Production</li>
+            <li><i class="fa-solid fa-check"></i>Bespoke E-Invitations &amp; Print Suite</li>
+            <li><i class="fa-solid fa-check"></i>VIP Guest Concierge &amp; Hospitality</li>
+            <li><i class="fa-solid fa-check"></i>Designer Mandap / Stage Decor</li>
+            <li><i class="fa-solid fa-check"></i>Dedicated Multi-Team Supervision</li>
           </ul>
-          <a href="form.html" class="btn">check out</a>
+          <a href="form.html?package=Luxury" class="btn">Check Out</a>
         </div>
 
         <div class="box">
-          <h3 class="title">luxury</h3>
-          <h3 class="amount">$1999.00</h3>
+          <h3 class="title">Ultra</h3>
+          <h3 class="amount">₹2,49,999</h3>
+          <p class="amount-note">Base package (1 day, up to 250 guests)</p>
           <ul>
-            <li><i class="fa-solid fa-arrow-right"></i>Event Marketing</li>
-            <li>
-              <i class="fa-solid fa-arrow-right"></i> Customized Invitations
-            </li>
-            <li><i class="fa-solid fa-arrow-right"></i> VIP Guest Handling</li>
-            <li><i class="fa-solid fa-arrow-right"></i>Premium Decor</li>
-            <li>
-              <i class="fa-solid fa-arrow-right"></i>Customized Theme Design
-            </li>
+            <li><i class="fa-solid fa-check"></i>Full-Service Luxury Event Planning</li>
+            <li><i class="fa-solid fa-check"></i>Grand Architectural &amp; Floral Styling</li>
+            <li><i class="fa-solid fa-check"></i>Celebrity / VIP Hospitality Desk</li>
+            <li><i class="fa-solid fa-check"></i>4K Cinematic Photo &amp; Drone Film</li>
+            <li><i class="fa-solid fa-check"></i>Complete On-Ground Crew &amp; Security</li>
           </ul>
-          <a href="form.html" class="btn">check out</a>
-        </div>
-
-        <div class="box">
-          <h3 class="title">ultra</h3>
-          <h3 class="amount">$2999.00</h3>
-          <ul>
-            <li>
-              <i class="fa-solid fa-arrow-right"></i> Full-Service Event
-              Planning
-            </li>
-            <li><i class="fa-solid fa-arrow-right"></i> Luxury Decor</li>
-            <li><i class="fa-solid fa-arrow-right"></i>VIP Experience</li>
-            <li>
-              <i class="fa-solid fa-arrow-right"></i> Professional
-              Photography/Videography
-            </li>
-            <li><i class="fa-solid fa-arrow-right"></i> Event Staffing</li>
-          </ul>
-          <a href="form.html" class="btn">check out</a>
+          <a href="form.html?package=Ultra" class="btn">Check Out</a>
         </div>
       </div>
+
+      <p class="pricing-footnote">
+        All rates are in Indian Rupees (₹). Multi-day extensions, larger guest
+        capacities, and 18% GST are itemized transparently during booking.
+      </p>
     </section>
 
-    <!-- review section starts  -->
-    <section class="reivew" id="review">
-      <h1 class="heading">client's <span>review</span></h1>
+    <!-- Reviews Section -->
+    <section class="review" id="review">
+      <h1 class="heading">client <span>reviews</span></h1>
+      <p class="section-subtitle">
+        Verified feedback from families, couples, and corporate teams across
+        India.
+      </p>
 
-      <div class="review-slider swiper-container">
+      <div class="swiper review-slider">
         <div class="swiper-wrapper">
           <div class="swiper-slide box">
             <i class="fas fa-quote-right"></i>
             <div class="user">
-              <img src="img/img1.jpg" alt="images" />
+              <img src="img/img1.jpg" alt="Client Nayana" loading="lazy" />
               <div class="user-info">
-                <h3>nayana</h3>
-                <span>happy customer</span>
+                <h3>Nayana Rao</h3>
+                <span>Bengaluru • Wedding Reception</span>
               </div>
             </div>
+            <div class="review-stars" aria-label="5 out of 5 stars">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
             <p>
-              Thank you for the outstanding work of the Yale Conferences &
-              Events group. We had a wonderful time and could not imagine
-              pulling off our meeting without the guidance of your staff. Simply
-              put, they exceeded all our expectations and could not have been
-              more patient or harder working on the (many) requests we made of
-              them over the past few months. They are an amazing team!
+              Echo Events handled our 600-guest Bengaluru reception flawlessly.
+              From floral mandap lighting to catering timing and guest parking,
+              their coordinators anticipated every detail before we even asked.
             </p>
           </div>
 
           <div class="swiper-slide box">
             <i class="fas fa-quote-right"></i>
             <div class="user">
-              <img src="img/img2.jpg" alt="images" />
+              <img src="img/img2.jpg" alt="Client John" loading="lazy" />
               <div class="user-info">
-                <h3>John</h3>
-                <span>happy customer</span>
+                <h3>John D'Souza</h3>
+                <span>Hyderabad • Corporate Summit</span>
               </div>
             </div>
+            <div class="review-stars" aria-label="5 out of 5 stars">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
             <p>
-              After having an opportunity to reflect this past weekend about
-              what we all pulled off, I am “ovenr the top” in appreciation for
-              all that you have done. The accolades that we received were a
-              direct response to how smoothly, organized and well planned our
-              event was. I cannot thank the staff of Conference & Events enough
-              for their involvement.
+              Our annual leadership summit ran right on schedule with crisp
+              stage AV and seamless registration desks. Clear INR billing and zero
+              hidden charges made approvals effortless for our finance team.
             </p>
           </div>
 
           <div class="swiper-slide box">
             <i class="fas fa-quote-right"></i>
             <div class="user">
-              <img src="img/img3.jpg" alt="images" />
+              <img src="img/img3.jpg" alt="Clients Robin and Jasi" loading="lazy" />
               <div class="user-info">
-                <h3>Robin&Jasi</h3>
-                <span>happy customer</span>
+                <h3>Robin &amp; Jasi</h3>
+                <span>Chennai • Waterfront Celebration</span>
               </div>
             </div>
+            <div class="review-stars" aria-label="5 out of 5 stars">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
             <p>
-              After having an opportunity to reflect this past weekend about
-              what we all pulled off, I am “ovenr the top” in appreciation for
-              all that you have done. The accolades that we received were a
-              direct response to how smoothly, organized and well planned our
-              event was. I cannot thank the staff of Conference & Events enough
-              for their involvement.
+              We booked the Prime package for our anniversary soirée by the
+              waterfront. The acoustic band, fairy lights, and personalized
+              digital invites turned the evening into something unforgettable.
             </p>
           </div>
 
           <div class="swiper-slide box">
             <i class="fas fa-quote-right"></i>
             <div class="user">
-              <img src="img/img4.jpg" alt="images" />
+              <img src="img/img4.jpg" alt="Client Mark" loading="lazy" />
               <div class="user-info">
-                <h3>Mark</h3>
-                <span>happy customer</span>
+                <h3>Mark Kapoor</h3>
+                <span>Delhi • Product Launch</span>
               </div>
             </div>
+            <div class="review-stars" aria-label="5 out of 5 stars">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
             <p>
-              Thank you for your collaboration and expertise over the last
-              several months. I went i to our event with the confidence that
-              your team had the Zoom stuff under control and was able to enjoy
-              the full evening.
+              Echo Events coordinated our hybrid product launch in Delhi with
+              both live press seating and high-definition livestreaming. Their
+              on-site stage crew kept everything calm and rock-solid.
             </p>
           </div>
 
           <div class="swiper-slide box">
             <i class="fas fa-quote-right"></i>
             <div class="user">
-              <img src="img/img5.jpg" alt="images" />
+              <img src="img/img5.jpg" alt="Client Rose" loading="lazy" />
               <div class="user-info">
-                <h3>rose</h3>
-                <span>happy customer</span>
+                <h3>Rose Chatterjee</h3>
+                <span>Kolkata • Cultural Festival</span>
               </div>
             </div>
+            <div class="review-stars" aria-label="5 out of 5 stars">
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+              <i class="fa-solid fa-star"></i>
+            </div>
             <p>
-              Thank you so much for all your help in coordinating and supporting
-              our Commencement ceremony. Arriving at Old Campus and seeing how
-              much help and support there was was an incredible feeling. I truly
-              appreciate how incredibly finely tuned these events are and having
-              you ask the right questions.
+              Organizing a two-day cultural fest for over 1,200 attendees felt
+              daunting until Echo Events stepped in. Sound checks, food stalls,
+              and artist schedules came together seamlessly.
             </p>
           </div>
         </div>
+        <div class="swiper-pagination"></div>
       </div>
     </section>
 
-    <!-- contact section starts  -->
+    <!-- Contact Section -->
     <section class="contact" id="contact">
       <h1 class="heading"><span>contact</span> us</h1>
-      <form action="contact.php" method="post">
+      <p class="section-subtitle">
+        Have a custom venue or package question? Send us a message and our
+        planners will reply within 24 hours.
+      </p>
+
+      <form id="contactForm" action="contact.php" method="post" novalidate>
+        <div id="contactFormAlert" class="form-alert" role="alert"></div>
         <div class="inputBox">
-          <input type="text" name="name" placeholder="name" />
-          <input type="email" name="email" placeholder="email" />
+          <input
+            type="text"
+            name="name"
+            placeholder="Your full name *"
+            required
+          />
+          <input
+            type="email"
+            name="email"
+            placeholder="Your email address *"
+            required
+          />
         </div>
         <div class="inputBox">
-          <input type="tel" name="phone" placeholder="number" />
-          <input type="text" name="subject" placeholder="subject" />
+          <input
+            type="tel"
+            name="phone"
+            placeholder="Phone number (e.g. +91 98765 43210)"
+          />
+          <input
+            type="text"
+            name="subject"
+            placeholder="Event subject *"
+            required
+          />
         </div>
         <textarea
           name="message"
-          placeholder="message"
+          placeholder="Tell us about your event date, city, guest count, and requirements *"
           id="message"
-          cols="30"
-          rows="10"
+          rows="6"
+          required
         ></textarea>
-        <button class="btn" type="submit">Send Message</button>
+        <div class="contact-actions">
+          <button class="btn" type="submit">
+            <i class="fa-solid fa-paper-plane"></i> Send Message
+          </button>
+        </div>
       </form>
     </section>
 
-    <!-- footer section starts  -->
-    <section class="footer">
-      <div class="box-container">
-        <div class="box">
-          <h3>branches</h3>
-          <a href="#"> <i class="fas fa-map-marker-alt"></i> bangalore </a>
-          <a href="#"> <i class="fas fa-map-marker-alt"></i> hyderabad </a>
-          <a href="#"> <i class="fas fa-map-marker-alt"></i> delhi </a>
-          <a href="#"> <i class="fas fa-map-marker-alt"></i> kolkata </a>
-          <a href="#"> <i class="fas fa-map-marker-alt"></i> chennai </a>
+    <!-- Footer Section -->
+    <footer class="footer">
+      <section style="padding-bottom: 0;">
+        <div class="box-container">
+          <div class="box">
+            <h3>Branches</h3>
+            <a href="#bookform" data-branch-city="Bengaluru">
+              <i class="fas fa-map-marker-alt"></i> Bengaluru
+            </a>
+            <a href="#bookform" data-branch-city="Hyderabad">
+              <i class="fas fa-map-marker-alt"></i> Hyderabad
+            </a>
+            <a href="#bookform" data-branch-city="Delhi">
+              <i class="fas fa-map-marker-alt"></i> Delhi
+            </a>
+            <a href="#bookform" data-branch-city="Kolkata">
+              <i class="fas fa-map-marker-alt"></i> Kolkata
+            </a>
+            <a href="#bookform" data-branch-city="Chennai">
+              <i class="fas fa-map-marker-alt"></i> Chennai
+            </a>
+          </div>
+
+          <div class="box">
+            <h3>Quick Links</h3>
+            <a href="#home"><i class="fas fa-arrow-right"></i> Home</a>
+            <a href="#service"><i class="fas fa-arrow-right"></i> Services</a>
+            <a href="#about"><i class="fas fa-arrow-right"></i> About</a>
+            <a href="#gallery"><i class="fas fa-arrow-right"></i> Events</a>
+            <a href="#price"><i class="fas fa-arrow-right"></i> Pricing (INR)</a>
+            <a href="#review"><i class="fas fa-arrow-right"></i> Reviews</a>
+            <a href="#contact"><i class="fas fa-arrow-right"></i> Contact</a>
+          </div>
+
+          <div class="box">
+            <h3>Contact Info</h3>
+            <a href="tel:+918041237890">
+              <i class="fas fa-phone"></i> +91 80 4123 7890
+            </a>
+            <a href="tel:+919845067890">
+              <i class="fas fa-phone"></i> +91 98450 67890
+            </a>
+            <a href="mailto:echoe99@gmail.com">
+              <i class="fas fa-envelope"></i> echoe99@gmail.com
+            </a>
+            <a href="mailto:echoevents@gmail.com">
+              <i class="fas fa-envelope"></i> echoevents@gmail.com
+            </a>
+            <a href="#contact">
+              <i class="fas fa-map-marker-alt"></i> Bengaluru, India - 560054
+            </a>
+          </div>
+
+          <div class="box">
+            <h3>Quick Actions</h3>
+            <a href="form.html">
+              <i class="fas fa-calendar-plus"></i> Standalone Booking Form
+            </a>
+            <a href="login.html">
+              <i class="fas fa-right-to-bracket"></i> Client Login
+            </a>
+            <a href="register.html">
+              <i class="fas fa-user-plus"></i> Create Account
+            </a>
+            <a href="#price">
+              <i class="fas fa-indian-rupee-sign"></i> INR Package Guide
+            </a>
+          </div>
         </div>
 
-        <div class="box">
-          <h3>quick links</h3>
-          <a href="#home"> <i class="fas fa-arrow-right"></i> home </a>
-          <a href="#service"> <i class="fas fa-arrow-right"></i> service </a>
-          <a href="#about"> <i class="fas fa-arrow-right"></i> about </a>
-          <a href="#gallery"> <i class="fas fa-arrow-right"></i> gallery </a>
-          <a href="#price"> <i class="fas fa-arrow-right"></i> price </a>
-          <a href="#reivew"> <i class="fas fa-arrow-right"></i> reivew </a>
-          <a href="#contact"> <i class="fas fa-arrow-right"></i> contact </a>
+        <div class="credit">
+          &copy; 2026 <span>Echo Events</span> &bull; Crafted for Unforgettable Celebrations Across India
         </div>
-
-        <div class="box">
-          <h3>contact info</h3>
-          <a href="tel:+123-456-7890">
-            <i class="fas fa-phone"></i> +123-456-7890
-          </a>
-          <a href="tel:+123-654-8709">
-            <i class="fas fa-phone"></i> +123-654-8709
-          </a>
-          <a href="mailto:echoe99@gmail.com">
-            <i class="fas fa-envelope"></i> echoe99@gmail.com
-          </a>
-          <a href="mailto:echoevents@gmail.com">
-            <i class="fas fa-envelope"></i> echoevents@gmail.com
-          </a>
-          <a href="#">
-            <i class="fas fa-map-marker-alt"></i> bangalore, india - 560054
-          </a>
-        </div>
-
-        <div class="box">
-          <h3>follow us</h3>
-          <a href="#"> <i class="fab fa-facebook-f"></i> facebook </a>
-          <a href="#"> <i class="fab fa-twitter"></i> twitter </a>
-          <a href="#"> <i class="fab fa-instagram"></i> instagram </a>
-          <a href="#"> <i class="fab fa-linkedin-in"></i> linkedin </a>
-        </div>
-      </div>
-
-      <div class="credit">@2024 <span>Echo Events</span></div>
-    </section>
+      </section>
+    </footer>
 
     <!-- Swiper JS -->
     <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
-
-    <!--JS file-->
+    <!-- Core & App JS -->
+    <script src="assets/echo-core.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
