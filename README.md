@@ -68,7 +68,6 @@ Event-Management-System-using-HTML-CSS-JS-and-PHP/
 │   └── schema.sql         # MySQL schema for users, bookings, and messages
 ├── img/                   # Optimized event photography & Logo.png
 ├── index.html             # Main landing page (hero, services, about, gallery, pricing, reviews, contact)
-├── index2.html            # Legacy entry redirect to index.html
 ├── form.html              # Standalone event booking form with live INR quote
 ├── confirmation.html      # Itemized INR receipt & printable confirmation page
 ├── login.html             # Client login & password reset page
@@ -105,7 +104,7 @@ No build step or PHP server is required to run the full UI and interactive booki
    ```bash
    python -m http.server 8000
    ```
-   Or open `index.html` using the **VS Code Live Server** extension (configured for port `5501` in `settings.json`).
+   Or open `index.html` using the **VS Code Live Server** extension.
 3. Visit `http://localhost:8000` in your browser.
 
 ---
